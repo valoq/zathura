@@ -1113,7 +1113,9 @@ static void document_replacement_ready(ZathuraDocumentWidget* widget, zathura_t*
   const zathura_adjust_mode_t adjust_mode = zathura_document_widget_get_adjust_mode(zathura->ui.document_widget);
 
   document_widget_mode_t layout_mode;
-  g_object_get(zathura->ui.document_widget, "layout-mode", &layout_mode, NULL);
+  gboolean page_right_to_left = FALSE;
+  g_object_get(zathura->ui.document_widget, "layout-mode", &layout_mode, "pages-right-to-left", &page_right_to_left,
+               NULL);
 
   document_view_install(zathura, &replacement->view, g_steal_pointer(&replacement->monitor),
                         g_steal_pointer(&replacement->password), true);
@@ -1144,8 +1146,6 @@ static void document_replacement_ready(ZathuraDocumentWidget* widget, zathura_t*
   girara_setting_get(zathura->ui.session, "first-page-column", &first_page_column_list);
   const unsigned int first_page_column = find_first_page_column(first_page_column_list, pages_per_row);
 
-  bool page_right_to_left = false;
-  girara_setting_get(zathura->ui.session, "page-right-to-left", &page_right_to_left);
   gboolean widget_right_to_left = FALSE;
   g_object_get(widget, "pages-right-to-left", &widget_right_to_left, NULL);
 
@@ -1217,7 +1217,8 @@ bool document_open(zathura_t* zathura, const char* path, const char* uri, const 
       password_dialog_info->uri         = g_strdup(uri);
       password_dialog_info->page_number = page_number;
       if (password_dialog_info->path != NULL) {
-        g_idle_add(document_open_password_dialog, g_steal_pointer(&password_dialog_info));
+        g_idle_add(password ? document_open_wrong_password_dialog : document_open_password_dialog,
+                   g_steal_pointer(&password_dialog_info));
         return false;
       }
     }
